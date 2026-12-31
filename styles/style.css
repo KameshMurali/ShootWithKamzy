@@ -1104,6 +1104,10 @@ body[data-theme='light'] .hero-video-main {
     font-weight: 700;
 }
 
+.price-line {
+    display: block;
+}
+
 .about p {
     width: min(100%, 980px);
     margin: 0.45rem auto;

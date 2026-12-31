@@ -1,5 +1,6 @@
 /* ==========================================================================
-   PRICES — edit this file and nothing else.
+   PRICES — edit this file. If a card's lowest price changes, also update that
+   card's "from" price in index.html, because Google reads it there.
 
    Rules:
      - Plain whole numbers only. No commas, no "AED", no sums like 500+200.

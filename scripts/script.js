@@ -1100,19 +1100,31 @@ function initServiceConfigurator() {
 
         toggle.hidden = false;
 
-        // Advertise the real floor instead of the old wide range.
+        // Advertise the real floor instead of the old wide range. index.html holds
+        // the same text for search engines, so update it there when a floor changes.
         const priceEl = card.querySelector('[data-price-range]');
-        const tiers = service.groups ? service.groups[0].tiers : service.tiers;
         // A per-image rate is not comparable with a package price: without this,
         // product's "from 65 per image" would beat its 1,450 Starter Pack and
         // advertise a floor no package actually costs.
-        const comparable = tiers.filter((tier) => !tier.perImage);
-        const pool = comparable.length ? comparable : tiers;
-        const cheapest = pool.reduce((low, tier) => (tier.price < low.price ? tier : low), pool[0]);
+        const floorOf = (tiers) => {
+            const comparable = tiers.filter((tier) => !tier.perImage);
+            const pool = comparable.length ? comparable : tiers;
+            const cheapest = pool.reduce((low, tier) => (tier.price < low.price ? tier : low), pool[0]);
 
-        if (priceEl) {
-            priceEl.textContent = `From ${PRICING_CONFIG.currency} ${formatAed(cheapest.price)}`
+            return `${PRICING_CONFIG.currency} ${formatAed(cheapest.price)}`
                 + (cheapest.perImage ? ' per image' : '');
+        };
+
+        if (priceEl && service.groups) {
+            // One line per group, so a wedding never borrows the corporate price.
+            priceEl.replaceChildren(...service.groups.map((group) => {
+                const line = document.createElement('span');
+                line.className = 'price-line';
+                line.textContent = `${group.label} from ${floorOf(group.tiers)}`;
+                return line;
+            }));
+        } else if (priceEl) {
+            priceEl.textContent = `From ${floorOf(service.tiers)}`;
         }
     });
 
